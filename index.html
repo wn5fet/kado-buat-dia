@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Selamat Ulang Tahun, ai</title>
+  <style>
+    :root {
+      --bg1: #1a1026;
+      --bg2: #2b1438;
+      --card: rgba(28, 19, 43, 0.72);
+      --text: #fff8fb;
+      --muted: #decce6;
+      --accent: #ff5d8f;
+      --gold: #ffd166;
+      --border: rgba(255, 255, 255, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: linear-gradient(160deg, var(--bg1), var(--bg2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      overflow-x: hidden;
+    }
+
+    .bg-video-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .bg-video-layer.hidden {
+      opacity: 0;
+    }
+
+    .bg-video-layer video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(2px) saturate(1.05);
+      transform: scale(1.04);
+    }
+
+    .bg-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 93, 143, 0.22), transparent 45%),
+        linear-gradient(180deg, rgba(16, 10, 26, 0.58), rgba(22, 12, 34, 0.78));
+      transition: opacity 0.35s ease;
+    }
+
+    .bg-scrim.hidden {
+      opacity: 0;
+    }
+
+    .confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .confetti span {
+      position: absolute;
+      top: -12px;
+      width: 10px;
+      height: 16px;
+      border-radius: 3px;
+      opacity: 0.72;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(108vh) rotate(540deg);
+      }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px 24px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+    }
+
+    .lock-screen {
+      text-align: center;
+      padding: 14px 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 209, 102, 0.16);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(1.45rem, 4.5vw, 2rem);
+      line-height: 1.25;
+    }
+
+    p {
+      margin: 0 0 14px;
+      line-height: 1.78;
+      color: var(--muted);
+      font-size: 0.99rem;
+    }
+
+    .pass-row {
+      display: flex;
+      gap: 10px;
+      max-width: 400px;
+      margin: 22px auto 10px;
+    }
+
+    input[type="password"] {
+      flex: 1;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input[type="password"]:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      padding: 13px 20px;
+      border: 0;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), #ff8fab);
+      color: #fff;
+    }
+
+    button.secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text);
+    }
+
+    button.music-btn {
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .err {
+      color: #ff9ebb;
+      min-height: 22px;
+      font-size: 0.92rem;
+    }
+
+    .app { display: none; }
+    .app.show { display: block; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .progress {
+      flex: 1;
+      display: flex;
+      gap: 8px;
+    }
+
+    .dot {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      transition: background 0.25s;
+    }
+
+    .dot.active {
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+    }
+
+    .slide {
+      display: none;
+      animation: fadeIn 0.28s ease;
+    }
+
+    .slide.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .joke {
+      border-left: 3px solid var(--gold);
+      background: rgba(255, 209, 102, 0.14);
+      padding: 14px 16px;
+      border-radius: 0 14px 14px 0;
+      color: #fff2cc;
+      margin: 18px 0 6px;
+      line-height: 1.65;
+      font-size: 0.96rem;
+    }
+
+    .slide video {
+      width: 100%;
+      border-radius: 16px;
+      background: #000;
+      margin-top: 12px;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .counter {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-video-layer" id="bgVideoLayer">
+    <video id="bgVideo" src="bg-foto.mp4" autoplay loop muted playsinline preload="metadata"></video>
+  </div>
+  <div class="bg-scrim" id="bgScrim"></div>
+  <div class="confetti" id="confetti"></div>
+
+  <audio id="bgm" src="musik.mp3" loop preload="metadata"></audio>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="lock-screen" id="lockScreen">
+        <span class="badge">Khusus Hari Ultah</span>
+        <h1>Masukin Password Dulu</h1>
+        <p>Buat nona, silakan ketik kodenya buat buka.</p>
+        <form class="pass-row" id="unlockForm">
+          <input type="password" id="passInput" placeholder="Ketik password..." autocomplete="off" required />
+          <button type="submit">Buka</button>
+        </form>
+        <div class="err" id="errMsg"></div>
+      </div>
+
+      <div class="app" id="appScreen">
+        <div class="topbar">
+          <div class="progress" id="progressBar"></div>
+          <button type="button" class="music-btn" id="musicBtn">Musik: Off</button>
+        </div>
+
+        <!-- Slide 1 -->
+        <div class="slide active">
+          <h1>Selamat Ulang Tahun, ai</h1>
+          <p>Panjang umur, sehat selalu, dan semoga semua rencana berjalan lancar. Di hari ulang tahun kamu ini, sa cuma bisa buat sedikit ucapan dan cerita singkat di sini.</p>
+          <div class="joke">
+            Sa udah niat ngirim kado yang layak, cuma pas buka saldo aishhh (Emot ishowspeed) pasti bisa jelaskan dengan baik hahaha.
+          </div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="slide">
+          <h1>Awal Kenal</h1>
+          <p>awalnya kamu cuma sering mampir di sa punya live TikTok . Waktu itu yang ada di sa pikiran cuma satu: "Kok bisa ya orang yang lagi kuliah di Jepang nonton saya?"</p>
+          <p>Pas sa balik ke Maluku terus kamu nitip foto sama video Banda, di situ baru mulai kepikiran buat ngobrol lebih lanjut.</p>
+          <div class="joke">
+            Orang lain masuk live paling cuma lewat, eh ini mahasiswa dari Jepang malah nitip absen Banda.
+          </div>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="slide">
+          <h1>Oleh-Oleh dan Obrolan</h1>
+          <p>Pas dirimu balik ke Indonesia dan sempat beliin topi, baju kaos, sama cokelat, itu beneran di luar ekspektasi. Makasih banyak ya, ai. Aman topi sama kaos masih ada belum sempat sa jual buat beli rokok hehehe</p>
+          <p>Seiring waktu, komunikasi kita makin lancar—dari chat sampai VC. Entah kenapa sa mulai kagum lah sama seorang china timur ini. Menurut sa ko cantik, pintar, dan asik di ajak ngobrol. ya memang tipe yang sa cari.</p>
+        </div>
+
+        <!-- Slide 4 -->
+        <div class="slide">
+          <h1>Soal Beda Level</h1>
+          <p>Sa juga beberapa kali bilang ke ko (kebanyakan saat sa mabuk hehe) kalau sa jatuh cinta blablablabla. Tapi sa tidak berani buat ambil langkah lebih jauh, karena di sa punya otak selalu kepikiran status dan level kita yang beda.</p>
+          <p>Ekonomi dan pendidikan kita jauh—kamu S2 kuliah di Jepang, sementara sa masih gini-gini aja tiap hari tidur bangun makan kadang kadang main peler hahah. Saya takutnya kalau dipaksain, nggak bakal berjalan sesuai yang sa mau.</p>
+          <div class="joke">
+            Seorang Andaa sudah di level S2 di Jepang udah mau kerja lagi, saya masih nyari tombol start yang bener di sini. Bampukii memang
+          </div>
+        </div>
+
+        <!-- Slide 5 -->
+        <div class="slide">
+          <h1>Selamat Ulang Tahun Lagi</h1>
+          <p>Tahun depan kamu balik lagi dari Jakarta ke Jepang buat kerja di perusahaan. Sekali lagi, selamat ulang tahun ya, ai. Semoga di umur yang baru ini dan di Jepang nanti, kerjamu lancar, sehat selalu, dan betah. Sa di sini tetap doain yang terbaik buat seorang anda wahai wanita Jaksel. Nanti kalo ke Indo lagi semoga sa sudah punya duit buat ajak dirimu jalan jalan ke Maluku.</p>
+          <div class="joke">
+            Ohh iya udah gajian yen nanti, jangan lupa traktir sopi heheh.
+          </div>
+        </div>
+
+        <!-- Slide 6 -->
+        <div class="slide">
+          <h1>Video Ucapan</h1>
+          <p>Ini versi suara asli. Gak pakai script, sa bicara apa adanya. Agakk alay memang hehe</p>
+          <video controls preload="metadata" playsinline>
+            <source src="video-ucapan.mp4" type="video/mp4" />
+          </video>
+        </div>
+
+        <!-- Slide 7 -->
+        <div class="slide">
+          <h1>Video Editan</h1>
+          <p>Yang ini sudah sa buat agak kureeng sih tapi…. Semoga ko suka ai.</p>
+          <video controls preload="metadata" playsinline>
+            <source src="video-edit.mp4" type="video/mp4" />
+          </video>
+        </div>
+
+        <div class="nav">
+          <button type="button" class="secondary" id="prevBtn">Balik</button>
+          <span class="counter" id="counterText">Slide 1 / 7</span>
+          <button type="button" id="nextBtn">Lanjut</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const PASSWORD_BENAR = "2121";
+    const TARGET_VOLUME = 0.35;
+
+    const unlockForm = document.getElementById("unlockForm");
+    const passInput = document.getElementById("passInput");
+    const errMsg = document.getElementById("errMsg");
+    const lockScreen = document.getElementById("lockScreen");
+    const appScreen = document.getElementById("appScreen");
+    const bgVideoLayer = document.getElementById("bgVideoLayer");
+    const bgScrim = document.getElementById("bgScrim");
+    const bgVideo = document.getElementById("bgVideo");
+    const bgm = document.getElementById("bgm");
+    const musicBtn = document.getElementById("musicBtn");
+
+    bgm.volume = TARGET_VOLUME;
+
+    let isUnlocked = false;
+    let musicWanted = false;
+    let current = 0;
+
+    function isVideoSlide(index) {
+      return index >= 5;
+    }
+
+    function syncBackgroundVideo(index) {
+      const showBg = !isUnlocked || !isVideoSlide(index);
+      bgVideoLayer.classList.toggle("hidden", !showBg);
+      bgScrim.classList.toggle("hidden", !showBg);
+      if (showBg) {
+        bgVideo.play().catch(() => {});
+      } else {
+        bgVideo.pause();
+      }
+    }
+
+    function syncMusic(index) {
+      if (isVideoSlide(index)) {
+        bgm.pause();
+        musicBtn.textContent = "Musik: Off (Video)";
+        musicBtn.disabled = true;
+        return;
+      }
+
+      musicBtn.disabled = false;
+      if (musicWanted) {
+        bgm.play().catch(() => {});
+      }
+      musicBtn.textContent = musicWanted && !bgm.paused ? "Musik: On" : "Musik: Off";
+    }
+
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const progressBar = document.getElementById("progressBar");
+    const counterText = document.getElementById("counterText");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    slides.forEach((_, i) => {
+      const d = document.createElement("div");
+      d.className = "dot" + (i === 0 ? " active" : "");
+      progressBar.appendChild(d);
+    });
+
+    const dots = Array.from(progressBar.children);
+
+    musicBtn.addEventListener("click", async () => {
+      if (isVideoSlide(current)) return;
+
+      if (!musicWanted) {
+        musicWanted = true;
+        try {
+          await bgm.play();
+        } catch (_) {}
+      } else {
+        musicWanted = false;
+        bgm.pause();
+      }
+      syncMusic(current);
+    });
+
+    unlockForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (passInput.value.trim() === PASSWORD_BENAR) {
+        isUnlocked = true;
+        lockScreen.style.display = "none";
+        appScreen.classList.add("show");
+        syncBackgroundVideo(current);
+
+        musicWanted = true;
+        try {
+          await bgm.play();
+        } catch (_) {
+          musicWanted = false;
+        }
+        syncMusic(current);
+      } else {
+        errMsg.textContent = "Password salah, coba inget lagi.";
+      }
+    });
+
+    function renderSlide() {
+      slides.forEach((s, i) => s.classList.toggle("active", i === current));
+      dots.forEach((d, i) => d.classList.toggle("active", i === current));
+      counterText.textContent = `Slide ${current + 1} / ${slides.length}`;
+      prevBtn.disabled = current === 0;
+      nextBtn.textContent = current === slides.length - 1 ? "Selesai" : "Lanjut";
+      nextBtn.disabled = current === slides.length - 1;
+      document.querySelectorAll(".slide video").forEach((v) => v.pause());
+
+      syncBackgroundVideo(current);
+      syncMusic(current);
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (current > 0) { current--; renderSlide(); }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (current < slides.length - 1) { current++; renderSlide(); }
+    });
+
+    renderSlide();
+
+    const confetti = document.getElementById("confetti");
+    const colors = ["#ff5d8f", "#ffd166", "#7b61ff", "#4cc9f0", "#ff9ebb"];
+    for (let i = 0; i < 28; i++) {
+      const el = document.createElement("span");
+      el.style.left = Math.random() * 100 + "%";
+      el.style.background = colors[i % colors.length];
+      el.style.animationDuration = (6 + Math.random() * 7) + "s";
+      el.style.animationDelay = (-Math.random() * 10) + "s";
+      confetti.appendChild(el);
+    }
+  </script>
+</body>
+</html>
